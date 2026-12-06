@@ -14,7 +14,7 @@
           ],
           "ipservers":[
           ],
-          "fileserver-path":"\/home\/__USER__\/econetfs"
+	  "fileserver": { "directory":"\/home\/__USER__\/econetfs" }
         }
       ]
     }
