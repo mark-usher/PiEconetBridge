@@ -4884,6 +4884,19 @@ void fsop_handle_bulk_traffic(struct __econet_packet_aun *p, uint16_t len, void 
 	r.p.ptype = ECONET_AUN_DATA;
 	r.p.data[0] = r.p.data[1] = 0;
 
+	/* Only data belongs to a bulk transfer. The bridge also passes an incoming
+	 * ACK or NAK to the local handler of the port number in it, but the port
+	 * in an ACK or NAK is the remote station's port: the one the packet being
+	 * acknowledged was sent to. A client acknowledges each FS reply, which goes
+	 * to its reply port (&90 for NFS), so when this server had allocated &90
+	 * as a bulk port, that ACK was taken here as a block of no data, and the
+	 * server asked for another block on the client's ack port in the middle
+	 * of the transfer. The FS gets every ACK and NAK through port &99
+	 * anyway. */
+
+	if (p->p.aun_ttype == ECONET_AUN_ACK || p->p.aun_ttype == ECONET_AUN_NAK)
+		return;
+
 	// If the server is not enabled, return and ignore the packet
 	
 	m = eb_module_get_data_started_locked(s->fs_device, "FS");
